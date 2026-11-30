@@ -334,6 +334,12 @@ function scene({ t = 0, light = null, flat = false, view = 'lit' }) {
 }
 const still = { x: 100, y: 64 };
 save('scene-lit.png', scene({ t: 0.3, light: still }), 3);
+{ // 1280x670 header image (note / OGP size): scene x6, centre crop
+  const big = scene({ t: 0.3, light: { x: 104, y: 70 } }).scale(6), W = 1280, H = 670, ox = (big.w - W) >> 1, oy = (big.h - H) >> 1;
+  const hd = new Img(W, H);
+  for (let y = 0; y < H; y++) hd.d.set(big.d.subarray(((y + oy) * big.w + ox) * 4, ((y + oy) * big.w + ox + W) * 4), y * W * 4);
+  save('header.png', hd);
+}
 save('scene-flat.png', scene({ t: 0.3, light: still, flat: true }), 3);
 save('scene-albedo.png', scene({ t: 0.3, view: 'albedo' }), 3);
 save('scene-normal.png', scene({ t: 0.3, view: 'normal' }), 3);
