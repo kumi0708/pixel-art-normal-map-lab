@@ -81,7 +81,8 @@ const fromFn = (w, h, fn) => { const m = new Img(w, h); for (let y = 0; y < h; y
 const CHK = [hex('#221d3a'), hex('#1b1730')];
 const checker = (w, h) => fromFn(w, h, (x, y) => CHK[(x + y) & 1]);
 const onChecker = (img) => checker(img.w, img.h).blit(img, 0, 0);
-const save = (name, img, s = 1) => { const b = png(s > 1 ? img.scale(s) : img); writeFileSync(new URL(name, OUT), b); written.push([name, b.length]); };
+const saved = {};
+const save = (name, img, s = 1) => { saved[name] = img; const b = png(s > 1 ? img.scale(s) : img); writeFileSync(new URL(name, OUT), b); written.push([name, b.length]); };
 const saveAnim = (name, frames, s, delay) => { const b = apng(frames.map((f) => f.scale(s)), delay); writeFileSync(new URL(name, OUT), b); written.push([name, b.length]); };
 
 /** lay images out on a grid: rows of images with gap px, dark background */
@@ -158,6 +159,11 @@ const bgd = (img) => onChecker(img);
   save('step11-normal.png', normalImg(m), 8);
   save('step12-lit.png', bgd(litImg(p, m)), 8);
   save('step12-clay.png', bgd(litImg(p, m, { clay: true })), 8);
+
+  // all twelve steps on one sheet (2 rows x 6)
+  const st = ['step1-input', 'step2-mask', 'step3-distance', 'step4-ratio', 'step5-bevel', 'step6-detail',
+    'step7-height-raw', 'step8-height-blur', 'step9-gx', 'step10-gy', 'step11-normal', 'step12-lit'].map((n) => saved[n + '.png']);
+  save('pipeline-grid.png', grid([st.slice(0, 6), st.slice(6)], 4), 4);
 
   // cross-section chart through the middle row
   const row = 15, C = 18, S = 13, padT = 14, base = padT + Math.ceil(hm * S) + 6;
@@ -263,6 +269,7 @@ sweep('sweep-sigma.png', 'barrel', [0, 0.7, 1.5, 2.5], 'sigma');
   }
   renderLit({ w: R, h: R, albedo: al, normal: nn, lights: [{ ...LIGHT_DEFAULTS, x: T, y: T, radius: 90 }], ambient: LIGHT_DEFAULTS.ambient, steps: 6, out });
   save('floor6-lit.png', fromFn(R, R, (x, y, i) => out.subarray(i * 4, i * 4 + 3)), 3);
+  save('floor-grid.png', grid([[saved['floor1-tile.png'], saved['floor4-height.png'], saved['floor5-normal.png']]], 4), 4);
 }
 
 // ================================================================ 6. per-frame animation maps
